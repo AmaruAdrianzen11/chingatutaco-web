@@ -340,6 +340,19 @@ footer .leg{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;b
 @media(max-width:760px){.sabor{width:calc(100% + 16px);min-width:0;max-width:210px;padding:10px 11px}.sabor b{font-size:16px}.sabor small{font-size:12px}
   .prot figure:nth-child(odd) .sabor{translate:-42% 12px}.prot figure:nth-child(even) .sabor{translate:-58% 12px}
   .prot figure:nth-child(odd).on .sabor{translate:-42% 0}.prot figure:nth-child(even).on .sabor{translate:-58% 0}}
+
+/* ===== MÚSICA ===== */
+.mus{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:40;font-family:var(--t)}
+.mus-b{display:flex;align-items:center;gap:10px;height:54px;padding:0 20px 0 14px;border-radius:999px;border:3px solid var(--tinta);background:var(--hueso);color:var(--tinta);font:400 16px var(--t);cursor:pointer;box-shadow:0 5px 0 var(--tinta),0 12px 26px #0003;transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
+.mus-b:hover{transform:translateY(-3px) rotate(-2deg)}
+.mus-t{display:grid;text-align:left;line-height:1}.mus-t b{font-weight:400;font-size:16px}.mus-t small{font:600 10px/1.3 'Urbanist',system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;opacity:.65}
+.mus.carga .mus-b{opacity:.7;cursor:progress}.mus.suena .mus-b{background:var(--rojo);color:#fff}.mus.suena .mus-b .eq i{background:#fff}
+.mus-b .eq{display:flex;align-items:flex-end;gap:3px;height:20px;width:22px}
+.mus-b .eq i{flex:1;background:var(--rojo);border-radius:2px;height:30%;transition:height .3s}
+.mus.suena .mus-b .eq i{animation:eq .9s ease-in-out infinite}
+.mus.suena .mus-b .eq i:nth-child(2){animation-delay:-.3s}.mus.suena .mus-b .eq i:nth-child(3){animation-delay:-.6s}.mus.suena .mus-b .eq i:nth-child(4){animation-delay:-.15s}
+@keyframes eq{0%,100%{height:25%}50%{height:100%}}
+@media(max-width:760px){.mus{left:12px}.mus-b{width:54px;padding:0;justify-content:center}.mus-t{display:none}}
 /* ===== VERSIÓN TELÉFONO ===== */
 .flota{display:none}
 @media(max-width:760px){
@@ -587,7 +600,7 @@ footer .leg{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;b
 <footer class="pad">
   <div class="fila"><img class="lg" src="img/logo-negro.png" alt="Logo Chinga Tu Taco"><img class="lt inv" src="img/l-lifesarisk.png" alt="Life's a risk, carnal!"></div>
   <div class="firma" id="firma" aria-label="Chinga tu taco"></div>
-  <div class="leg"><span>chingatutaco.com</span><span>Prototipo. Aún no publicado.</span></div>
+  <div class="leg"><span>chingatutaco.com</span><span>© 2026 Chinga Tu Taco. Todos los derechos reservados.</span></div>
 </footer>
 
 <script>
@@ -654,9 +667,12 @@ footer .leg{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;b
     const gritos=['¡Ñam!','¡Ñam ñam!','¡Uff, carnal!'];
     const migas=(x,y)=>{for(let i=0;i<10;i++){const m=document.createElement('i');m.className='miga';const a=Math.random()*Math.PI*2,v=40+Math.random()*70;m.style.left=x+'px';m.style.top=y+'px';m.style.setProperty('--mx',Math.cos(a)*v+'px');m.style.setProperty('--my',(Math.sin(a)*v+50)+'px');m.style.background=['#e9b44c','#e2261c','#5c9b3a','#f1e9dc'][i%4];document.body.appendChild(m);setTimeout(()=>m.remove(),800)}
       const w=document.createElement('b');w.className='nam';w.textContent=gritos[Math.min(paso,2)];w.style.left=x+'px';w.style.top=y+'px';document.body.appendChild(w);setTimeout(()=>w.remove(),850)};
+    // sonido de mordida crujiente real (Freesound 584290 y Pixabay 81092), volumen bajo
+    const sons=['img/mordida1.mp3','img/mordida2.mp3','img/mordida3.mp3'].map(u=>{const a=new Audio(u);a.preload='auto';return a});let sn=0;
+    const crunch=()=>{try{const a=sons[sn++%sons.length].cloneNode();a.volume=.45;a.playbackRate=1+Math.random()*.08;a.play().catch(()=>{})}catch(e){}};
     const morder=e=>{
       if(ocupado)return;const r=oo.getBoundingClientRect();const x=e&&e.clientX?e.clientX:r.left+r.width/2,y=e&&e.clientY?e.clientY:r.top+r.height/2;
-      oo.classList.add('comido');if(paso<3){etapas[paso].forEach((k,j)=>dn.appendChild(mordida(bocados[k],j*.08)));migas(x,y);paso++;
+      oo.classList.add('comido');if(paso<3){crunch();etapas[paso].forEach((k,j)=>dn.appendChild(mordida(bocados[k],j*.08)));migas(x,y);paso++;
         oo.classList.remove('mord');void oo.offsetWidth;oo.classList.add('mord')}
       else{ocupado=true;oo.classList.add('fuera');
         setTimeout(()=>{dn.innerHTML='';t=(t+1)%tacos.length;img.setAttribute('href',tacos[t]);tnom.textContent=nombres[t];paso=0;oo.classList.remove('fuera','mord','comido');oo.classList.add('dentro');
@@ -715,6 +731,9 @@ footer .leg{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;b
 }
 </script>
 <div id="lee" aria-hidden="true"></div><div id="cur" aria-hidden="true"></div><div id="cur2" aria-hidden="true"></div>
+<div class="mus" id="mus">
+  <button class="mus-b" aria-pressed="false" aria-label="Música"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="mus-t"><b>Música</b><small>Beat de la casa</small></span></button>
+</div>
 <a class="flota" href="#paises" aria-hidden="true" tabindex="-1">Elige tu país <svg viewBox="0 0 24 24" fill="none"><path d="M4 12h15m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
 <script>
 (()=>{const f=document.querySelector('.flota');if(!f||!('IntersectionObserver' in window))return;
@@ -757,6 +776,22 @@ document.querySelectorAll('.btn,.pill,.op .ir').forEach(b=>{b.addEventListener('
 /* galería en 3D */
 figs.forEach(f=>{f.addEventListener('mousemove',e=>{const r=f.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;f.style.transform='perspective(900px) rotateY('+(x*10)+'deg) rotateX('+(-y*10)+'deg) scale(1.02)'});f.addEventListener('mouseleave',()=>{f.style.transform=''})});
 })();
+</script>
+<script>
+// música: beat de la casa en bucle, sin salir de la página
+{const m=document.getElementById('mus'),b=m.querySelector('.mus-b'),lab=b.querySelector('b'),TXT=[lab.textContent,'Pausa'];
+ let ctx=null,gain=null,buf=null,src=null,on=false;
+ const arrancar=()=>{src=ctx.createBufferSource();src.buffer=buf;src.loop=true;src.loopStart=10.6667;src.loopEnd=53.3333;src.connect(gain);src.start()};
+ b.addEventListener('click',async()=>{
+   try{
+     if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();gain=ctx.createGain();gain.gain.value=0;gain.connect(ctx.destination);
+       m.classList.add('carga');const r=await fetch('img/beat-casa.mp3');buf=await ctx.decodeAudioData(await r.arrayBuffer());m.classList.remove('carga');arrancar()}
+     on=!on;await ctx.resume();const t=ctx.currentTime;gain.gain.cancelScheduledValues(t);gain.gain.setValueAtTime(gain.gain.value,t);gain.gain.linearRampToValueAtTime(on?.8:0,t+(on?1.2:.4));
+     m.classList.toggle('suena',on);b.setAttribute('aria-pressed',on);lab.textContent=TXT[on?1:0];
+   }catch(e){m.classList.remove('carga')}
+ });
+ document.addEventListener('visibilitychange',()=>{if(!ctx||!on)return;document.hidden?ctx.suspend():ctx.resume()});
+}
 </script>
 </body>
 </html>
